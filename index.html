@@ -33,8 +33,26 @@
 
   <title>Sıradaki</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Uygulama paketi inerken boş ekran yerine anında görünen açılış ekranı -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0b10; }
+    @media (prefers-color-scheme: light) { html, body { background: #f6f5fb; } #boot i { border-color: #cfcbe6; border-top-color: #7c5cff; } }
+    #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; transition: opacity .25s; }
+    #boot i { width: 34px; height: 34px; border: 3px solid #2a2a38; border-top-color: #7c5cff; border-radius: 50%; animation: boot-spin .8s linear infinite; }
+    @keyframes boot-spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <div id="boot"><i></i></div>
+  <script>
+    // Flutter ilk kareyi çizince açılış ekranı kalkar
+    window.addEventListener('flutter-first-frame', function () {
+      var b = document.getElementById('boot');
+      if (!b) return;
+      b.style.opacity = '0';
+      setTimeout(function () { b.remove(); }, 300);
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
