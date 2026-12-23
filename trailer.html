@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Fragman</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe,video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}</style>
+</head>
+<body>
+<!-- Uygulamanın fragman oynatıcısı: ?yt=<YouTube kimliği> ya da ?steam=<Steam yayın adresi> -->
+<script src="hls.min.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), yt = q.get('yt'), st = q.get('steam');
+  var frame = null, video = null;
+  if (yt && /^[A-Za-z0-9_-]{11}$/.test(yt)) {
+    frame = document.createElement('iframe');
+    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://www.youtube.com/embed/' + yt + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    document.body.appendChild(frame);
+  } else if (st && st.indexOf('https://video.akamai.steamstatic.com/') === 0) {
+    video = document.createElement('video');
+    video.controls = true; video.autoplay = true; video.playsInline = true;
+    document.body.appendChild(video);
+    if (window.Hls && Hls.isSupported()) {
+      var h = new Hls({ capLevelToPlayerSize: true });
+      h.loadSource(st); h.attachMedia(video);
+    } else { video.src = st; }
+    var p = video.play(); if (p) p.catch(function () {});
+  }
+  // Uygulama arka plana geçince çağrılır
+  window.pauseTrailer = function () {
+    if (video) video.pause();
+    if (frame) frame.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube.com');
+  };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) window.pauseTrailer(); });
+})();
+</script>
+</body>
+</html>
