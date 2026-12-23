@@ -14,17 +14,20 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search), yt = q.get('yt'), st = q.get('steam');
+  // Telefonda tam ekranı uygulama yapar; oynatıcının kendi düğmesi gizlenir
+  var app = q.get('app') === '1';
   var frame = null, video = null;
   if (yt && /^[A-Za-z0-9_-]{11}$/.test(yt)) {
     frame = document.createElement('iframe');
     frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = 'https://www.youtube.com/embed/' + yt + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    frame.src = 'https://www.youtube.com/embed/' + yt + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1' + (app ? '&fs=0' : '') + '&origin=' + encodeURIComponent(location.origin);
     document.body.appendChild(frame);
   } else if (st && st.indexOf('https://video.akamai.steamstatic.com/') === 0) {
     video = document.createElement('video');
     video.controls = true; video.autoplay = true; video.playsInline = true;
+    if (app) video.setAttribute('controlslist', 'nofullscreen');
     document.body.appendChild(video);
     if (window.Hls && Hls.isSupported()) {
       var h = new Hls({ capLevelToPlayerSize: true });
