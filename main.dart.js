@@ -153039,7 +153039,7 @@ $1(a){return new A.zr(this.a,null)},
 $S:1152}
 A.vH.prototype={
 f2(){var s=A.iA(A.f6(this).U($.iD(),t.R).a.h(0,"franchise_grid"))
-return s===!0},
+return s!==!1},
 i7(a){return this.anW(a)},
 anW(a){var s=0,r=A.q(t.H),q=this
 var $async$i7=A.m(function(b,c){if(b===1)return A.n(c,r)
