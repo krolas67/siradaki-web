@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Siradaki: arkadaş daveti">
+<meta property="og:description" content="Dizi, film, kitap ve oyunlarını birlikte takip edin.">
+<meta property="og:image" content="https://krolas67.github.io/siradaki-web/icons/Icon-512.png">
+<link rel="icon" href="favicon.png">
+<title>Siradaki: arkadaş daveti</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f5fb;--card:#fff;--fg:#16161d;--dim:#5c5c6b;--ac:#4f46e5;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0e14;--card:#1a1a24;--fg:#f2f2f7;--dim:#a5a5b5;--ac:#a5b4fc;--on:#14142b}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{width:100%;max-width:400px;background:var(--card);border-radius:24px;padding:28px 22px;text-align:center}
+img{width:76px;height:76px;border-radius:18px}
+h1{font-size:22px;line-height:1.3;margin:14px 0 6px}
+p{color:var(--dim);margin:0 0 18px}
+a.b{display:block;padding:14px;border-radius:14px;margin-top:10px;text-decoration:none;font-weight:700;color:var(--ac);border:1.5px solid var(--ac)}
+a.b.main{background:var(--ac);color:var(--on)}
+#kod{font-size:24px;font-weight:800;letter-spacing:3px;margin:18px 0 2px}
+#ipucu{font-size:14px;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<!-- Davet linki: ?k=<arkadaş kodu>. Uygulamayı açar; yoksa indirmeye ya da web sürümüne yönlendirir. -->
+<main>
+  <img src="icons/Icon-192.png" alt="">
+  <h1 id="baslik"></h1>
+  <p id="aciklama"></p>
+  <a class="b main" id="ac" hidden></a>
+  <a class="b" id="indir" hidden href="https://github.com/krolas67/siradaki-releases/releases/latest"></a>
+  <a class="b" id="web" hidden></a>
+  <div id="kod"></div>
+  <p id="ipucu"></p>
+</main>
+<script>
+(function () {
+  var tr = (navigator.language || 'tr').toLowerCase().indexOf('tr') === 0;
+  var T = tr ? {
+    title: 'Arkadaşın seni Siradaki\'ye davet etti', sub: 'Dizi, film, kitap ve oyunlarınızı birlikte takip edin.',
+    open: 'Uygulamada aç', get: 'Uygulamayı indir (Android)', web: 'Tarayıcıda aç',
+    hint: 'Uygulamayı yeni kurduysan bu linke yeniden dokun ya da kodu Arkadaş ekle sayfasına yaz.',
+    fail: 'Uygulama açılmadı. Yüklü değilse indir, eski sürümse güncelle.', bad: 'Davet linki geçersiz', badSub: 'Arkadaşından linki yeniden göndermesini iste.'
+  } : {
+    title: 'Your friend invited you to Siradaki', sub: 'Track your shows, movies, books and games together.',
+    open: 'Open in the app', get: 'Download the app (Android)', web: 'Open in browser',
+    hint: 'Just installed it? Tap this link again or type the code on the Add friend page.',
+    fail: 'The app did not open. Install it, or update it if you have an old version.', bad: 'This invite link is not valid', badSub: 'Ask your friend to send the link again.'
+  };
+  document.documentElement.lang = tr ? 'tr' : 'en';
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var k = (q.get('k') || '').replace(/[\s-]/g, '').toUpperCase();
+  if (!/^[A-HJ-NP-Z2-9]{8}$/.test(k)) { $('baslik').textContent = T.bad; $('aciklama').textContent = T.badSub; return; }
+  $('baslik').textContent = T.title;
+  $('aciklama').textContent = q.get('app') === '0' ? T.fail : T.sub;
+  $('kod').textContent = k.slice(0, 4) + '-' + k.slice(4);
+  $('ipucu').textContent = T.hint;
+  $('web').textContent = T.web; $('web').href = './#/add/' + k; $('web').hidden = false;
+  if (/android/i.test(navigator.userAgent)) {
+    var back = location.origin + location.pathname + '?k=' + k + '&app=0';
+    $('ac').textContent = T.open;
+    $('ac').href = 'intent://add/' + k + '#Intent;scheme=com.siradaki.siradaki;package=com.siradaki.siradaki;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+    $('ac').hidden = false;
+    $('indir').textContent = T.get; $('indir').hidden = false;
+    // Son herkese açık APK'nın doğrudan adresi; alınamazsa sürüm sayfası açılır
+    fetch('https://api.github.com/repos/krolas67/siradaki-releases/releases/latest').then(function (r) { return r.json(); }).then(function (r) {
+      var a = (r.assets || []).filter(function (x) { return /\.apk$/.test(x.name); })[0];
+      if (a) $('indir').href = a.browser_download_url;
+    }).catch(function () {});
+  } else {
+    $('web').className = 'b main';
+  }
+})();
+</script>
+</body>
+</html>
