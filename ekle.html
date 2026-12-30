@@ -33,7 +33,7 @@ a.b.main{background:var(--ac);color:var(--on)}
   <h1 id="baslik"></h1>
   <p id="aciklama"></p>
   <a class="b main" id="ac" hidden></a>
-  <a class="b" id="indir" hidden href="https://github.com/krolas67/siradaki-releases/releases/latest"></a>
+  <a class="b" id="indir" hidden href="https://github.com/krolas67/siradaki-releases/releases"></a>
   <a class="b" id="web" hidden></a>
   <div id="kod"></div>
   <p id="ipucu"></p>
@@ -68,10 +68,10 @@ a.b.main{background:var(--ac);color:var(--on)}
     $('ac').href = 'intent://add/' + k + '#Intent;scheme=com.siradaki.siradaki;package=com.siradaki.siradaki;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
     $('ac').hidden = false;
     $('indir').textContent = T.get; $('indir').hidden = false;
-    // Son herkese açık APK'nın doğrudan adresi; alınamazsa sürüm sayfası açılır
-    fetch('https://api.github.com/repos/krolas67/siradaki-releases/releases/latest').then(function (r) { return r.json(); }).then(function (r) {
-      var a = (r.assets || []).filter(function (x) { return /\.apk$/.test(x.name); })[0];
-      if (a) $('indir').href = a.browser_download_url;
+    // Herkese açık son sürüm (deneme sürümleri burada görünmez); alınamazsa sürümler sayfası açılır
+    fetch('https://gcovatauwnkvsujqhcsn.supabase.co/rest/v1/app_releases?select=version,apk_url&order=build.desc&limit=1', { headers: { apikey: 'sb_publishable_5G6r69nlYvh1xb7Rbbct8w_RjlZpVaf' } }).then(function (r) { return r.json(); }).then(function (r) {
+      var u = r && r[0] && r[0].apk_url;
+      if (typeof u === 'string' && u.indexOf('https://') === 0) $('indir').href = u;
     }).catch(function () {});
   } else {
     $('web').className = 'b main';
